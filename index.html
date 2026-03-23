@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laticínios, Hormônios e Câncer</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #181c27;
+    --border: #252a3a;
+    --blue: #4fc3f7;
+    --green: #81c784;
+    --orange: #ffb74d;
+    --red: #ef9a9a;
+    --text: #e8eaf6;
+    --muted: #8892b0;
+    --warn: #ff8a65;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; padding-bottom: 60px; }
+
+  /* HEADER */
+  .header { background: linear-gradient(135deg, #0f1117, #181c27, #1a1f30); border-bottom: 1px solid var(--border); padding: 40px 24px 32px; text-align: center; }
+  .header .emoji { font-size: 48px; }
+  .header h1 { font-family: 'Playfair Display', serif; font-size: clamp(22px, 5vw, 32px); margin: 10px 0; }
+  .header p { color: var(--muted); font-size: 15px; max-width: 520px; margin: 0 auto 14px; }
+  .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: 1px; }
+
+  /* TABS */
+  .tab-bar { display: flex; overflow-x: auto; background: var(--card); border-bottom: 1px solid var(--border); padding: 14px 16px 0; gap: 4px; scrollbar-width: none; }
+  .tab-bar::-webkit-scrollbar { display: none; }
+  .tab-btn { background: transparent; color: var(--muted); border: none; border-bottom: 2px solid transparent; padding: 10px 14px; cursor: pointer; font-size: 12px; font-weight: 600; white-space: nowrap; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+  .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); background: rgba(79,195,247,0.08); }
+
+  /* CONTENT */
+  .content { max-width: 820px; margin: 0 auto; padding: 28px 16px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* SECTION */
+  .section { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px 24px; margin-bottom: 24px; }
+  .section.blue { border-left: 4px solid var(--blue); }
+  .section.green { border-left: 4px solid var(--green); }
+  .section.orange { border-left: 4px solid var(--orange); }
+  .section.red { border-left: 4px solid var(--red); }
+  .section h2 { font-family: 'Playfair Display', serif; font-size: 20px; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .section.blue h2 { color: var(--blue); }
+  .section.green h2 { color: var(--green); }
+  .section.orange h2 { color: var(--orange); }
+  .section.red h2 { color: var(--red); }
+  .muted { color: var(--muted); line-height: 1.8; }
+
+  /* PILLS ROW */
+  .pills { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .pill { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; text-align: center; flex: 1; min-width: 110px; }
+  .pill .val { font-size: 22px; font-weight: 800; font-family: monospace; }
+  .pill .lbl { font-size: 12px; color: var(--text); margin-top: 4px; }
+  .pill .sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  /* VERDICT CARDS */
+  .verdict-card { background: var(--bg); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; display: flex; gap: 14px; align-items: flex-start; }
+  .verdict-card .ico { font-size: 26px; }
+  .verdict-card .title { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+  .verdict-card .desc { color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; margin-top: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { padding: 10px 12px; color: var(--muted); text-align: left; border-bottom: 1px solid var(--border); background: var(--bg); }
+  td { padding: 10px 12px; border-bottom: 1px solid rgba(37,42,58,0.4); color: var(--text); }
+  tr:nth-child(even) td { background: rgba(0,0,0,0.2); }
+
+  /* STEPS */
+  .step { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; display: flex; gap: 14px; }
+  .step-num { min-width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; flex-shrink: 0; }
+  .step .stitle { font-weight: 700; margin-bottom: 4px; font-size: 14px; }
+  .step .sdesc { color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+  /* STUDY CARD */
+  .study { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+  .study .stag { display: inline-block; padding: 2px 9px; border-radius: 5px; font-size: 11px; font-weight: 700; margin-bottom: 6px; }
+  .study .sname { color: var(--text); font-weight: 600; font-size: 13px; margin-bottom: 8px; }
+  .study .finding { color: var(--green); font-size: 13px; margin-bottom: 5px; line-height: 1.6; }
+  .study .limit { color: var(--warn); font-size: 13px; line-height: 1.6; }
+
+  /* RISK BARS */
+  .riskbar { margin-bottom: 16px; }
+  .riskbar .rlabels { display: flex; justify-content: space-between; margin-bottom: 5px; }
+  .riskbar .rlabel { font-size: 13px; color: var(--text); }
+  .riskbar .rnote { font-size: 11px; color: var(--muted); }
+  .bar-track { display: flex; gap: 5px; }
+  .bar-seg { flex: 1; height: 10px; border-radius: 5px; background: var(--border); }
+  .bar-seg.filled { }
+
+  /* PORTIONS */
+  .portion-grid { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+  .portion-item { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; flex: 1; min-width: 100px; }
+  .portion-item .pico { font-size: 22px; }
+  .portion-item .pval { color: var(--orange); font-weight: 700; font-size: 17px; margin-top: 6px; }
+  .portion-item .pnote { color: var(--muted); font-size: 11px; margin-top: 3px; }
+
+  /* COMPARE GRID */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  @media(max-width: 560px) { .compare { grid-template-columns: 1fr; } }
+  .compare-col { border-radius: 12px; padding: 18px; }
+  .compare-col h3 { font-size: 15px; margin-bottom: 14px; }
+  .citem { margin-bottom: 12px; }
+  .citem .ck { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 2px; }
+  .citem .cv { color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+  /* ACTION CARDS */
+  .action { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+  .action .atitle { color: var(--text); font-weight: 600; font-size: 13px; margin-bottom: 3px; }
+  .action .abase { color: var(--muted); font-size: 11px; }
+
+  /* INFO BOX */
+  .infobox { border-radius: 10px; padding: 16px; margin-top: 16px; }
+  .infobox h4 { font-size: 14px; margin-bottom: 8px; }
+  .infobox p { font-size: 13px; line-height: 1.7; }
+
+  .disclaimer { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; text-align: center; margin-top: 8px; }
+  .disclaimer p { color: var(--muted); font-size: 12px; line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="emoji">🥛</div>
+  <h1>Laticínios, Hormônios e Câncer</h1>
+  <p>Uma análise aprofundada e baseada em evidências científicas</p>
+  <div class="tags">
+    <span class="tag" style="background:rgba(129,199,132,0.15);color:#81c784;border:1px solid rgba(129,199,132,0.3)">BASEADO EM EVIDÊNCIAS</span>
+    <span class="tag" style="background:rgba(79,195,247,0.15);color:#4fc3f7;border:1px solid rgba(79,195,247,0.3)">OMS</span>
+    <span class="tag" style="background:rgba(255,183,77,0.15);color:#ffb74d;border:1px solid rgba(255,183,77,0.3)">WORLD CANCER RESEARCH FUND</span>
+    <span class="tag" style="background:rgba(239,154,154,0.15);color:#ef9a9a;border:1px solid rgba(239,154,154,0.3)">IARC</span>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab(0)">Visão Geral</button>
+  <button class="tab-btn" onclick="showTab(1)">O que há no leite</button>
+  <button class="tab-btn" onclick="showTab(2)">IGF-1 e Hormônios</button>
+  <button class="tab-btn" onclick="showTab(3)">Estudos</button>
+  <button class="tab-btn" onclick="showTab(4)">Porções & Risco</button>
+  <button class="tab-btn" onclick="showTab(5)">Crianças vs. Adultos</button>
+  <button class="tab-btn" onclick="showTab(6)">Recomendações</button>
+</div>
+
+<div class="content">
+
+  <!-- TAB 0 -->
+  <div class="tab-panel active" id="tab0">
+    <div class="section blue">
+      <h2>🔍 O que está em jogo</h2>
+      <p class="muted">O debate sobre laticínios e câncer existe porque a ciência encontrou associações reais — mas associação não é causa. Vídeos populares pegam dados verdadeiros, amplificam os riscos e omitem o contexto. Esta análise separa o que é estabelecido, o que é incerto e o que é exagero.</p>
+      <div class="pills">
+        <div class="pill"><div class="val" style="color:var(--blue)">3</div><div class="lbl">mecanismos estudados</div><div class="sub">IGF-1, Hormônios, Cálcio</div></div>
+        <div class="pill"><div class="val" style="color:var(--orange)">20+</div><div class="lbl">meta-análises publicadas</div><div class="sub">nos últimos 20 anos</div></div>
+        <div class="pill"><div class="val" style="color:var(--green)">Moderado</div><div class="lbl">nível de evidência</div><div class="sub">para próstata</div></div>
+        <div class="pill"><div class="val" style="color:var(--red)">Baixo</div><div class="lbl">risco absoluto</div><div class="sub">no consumo normal</div></div>
+      </div>
+    </div>
+
+    <div class="section green">
+      <h2>⚖️ Veredicto rápido por perfil</h2>
+      <div class="verdict-card" style="border:1px solid rgba(129,199,132,0.25)">
+        <div class="ico">🧒</div>
+        <div>
+          <div class="title" style="color:var(--green)">Criança saudável</div>
+          <div class="desc">Sem evidência de risco com consumo normal. Os benefícios documentados (cálcio, vitamina D, proteína) superam amplamente qualquer risco hipotético.</div>
+        </div>
+      </div>
+      <div class="verdict-card" style="border:1px solid rgba(255,183,77,0.25)">
+        <div class="ico">👨</div>
+        <div>
+          <div class="title" style="color:var(--orange)">Homem de 50 anos sem histórico familiar</div>
+          <div class="desc">Consumo moderado (até 2 porções/dia) sem evidência clara de risco. Exames regulares de próstata são mais impactantes do que mudanças dietéticas.</div>
+        </div>
+      </div>
+      <div class="verdict-card" style="border:1px solid rgba(255,138,101,0.25)">
+        <div class="ico">⚠️</div>
+        <div>
+          <div class="title" style="color:var(--warn)">Homem de 50 anos com histórico familiar de câncer de próstata</div>
+          <div class="desc">Vale conversar com o médico sobre redução de consumo. A evidência é mais relevante para este perfil específico.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 1 -->
+  <div class="tab-panel" id="tab1">
+    <div class="section blue">
+      <h2>🧪 Composição do leite de vaca</h2>
+      <p class="muted">O leite é uma mistura complexa de nutrientes e compostos bioativos. Entender o que está presente — e em quais quantidades — é o ponto de partida para avaliar qualquer risco.</p>
+
+      <h3 style="color:var(--green);font-size:14px;margin:20px 0 12px">Nutrientes benéficos (por copo de 240 ml)</h3>
+      <div class="pills">
+        <div class="pill"><div class="val" style="color:var(--green)">300mg</div><div class="lbl">Cálcio</div><div class="sub">~30% da IDR adulto</div></div>
+        <div class="pill"><div class="val" style="color:var(--green)">8g</div><div class="lbl">Proteína</div><div class="sub">alta qualidade biológica</div></div>
+        <div class="pill"><div class="val" style="color:var(--green)">2,5µg</div><div class="lbl">Vitamina D</div><div class="sub">leite enriquecido</div></div>
+        <div class="pill"><div class="val" style="color:var(--green)">18%</div><div class="lbl">Vitamina B12</div><div class="sub">da IDR</div></div>
+      </div>
+
+      <h3 style="color:var(--warn);font-size:14px;margin:22px 0 12px">Compostos em análise (por copo de 240 ml)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Composto</th><th>Quantidade típica</th><th>Contexto comparativo</th><th>Relevância</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Estrogênio (total)</td><td>~1–2 ng/copo</td><td>Corpo humano produz 50.000–500.000 ng/dia</td><td style="color:var(--green)">Muito baixo</td></tr>
+            <tr><td>Progesterona</td><td>~1–3 ng/copo</td><td>Corpo produz 20.000.000 ng/dia (fase lútea)</td><td style="color:var(--green)">Insignificante</td></tr>
+            <tr><td>IGF-1 (estimulado)</td><td>+~10% sérico</td><td>Eleva IGF-1 no sangue em média 10%</td><td style="color:var(--orange)">Moderado</td></tr>
+            <tr><td>rBGH (se utilizado)</td><td>Traços</td><td>Inativo em humanos após digestão</td><td style="color:var(--orange)">Controverso</td></tr>
+            <tr><td>Cálcio elevado</td><td>~300 mg</td><td>Suprime forma ativa da vitamina D</td><td style="color:var(--orange)">Mecanismo relevante</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="infobox" style="background:rgba(129,199,132,0.1);border:1px solid rgba(129,199,132,0.3);margin-top:18px">
+        <h4 style="color:var(--green)">Conclusão-chave</h4>
+        <p style="color:var(--muted)">Os hormônios presentes no leite estão em concentrações muito abaixo do que o corpo humano já produz naturalmente. O componente mais relevante para a discussão de câncer não são os hormônios em si, mas o <strong style="color:var(--text)">IGF-1</strong> — que o leite estimula o corpo a produzir em maior quantidade.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div class="tab-panel" id="tab2">
+    <div class="section orange">
+      <h2>⚙️ O mecanismo do IGF-1</h2>
+      <p class="muted">O IGF-1 (Insulin-like Growth Factor 1) é o mecanismo mais estudado e biologicamente plausível que liga laticínios ao risco de câncer. Veja como ele funciona passo a passo:</p>
+
+      <div style="margin-top:20px">
+        <div class="step">
+          <div class="step-num" style="background:rgba(79,195,247,0.2);color:var(--blue)">1</div>
+          <div><div class="stitle" style="color:var(--blue)">Você consome laticínios</div><div class="sdesc">Especialmente leite, rico em proteínas (caseína e whey) e cálcio.</div></div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:rgba(255,183,77,0.2);color:var(--orange)">2</div>
+          <div><div class="stitle" style="color:var(--orange)">O fígado produz mais IGF-1</div><div class="sdesc">As proteínas do leite estimulam o fígado a secretar IGF-1 na corrente sanguínea. Um estudo de 2012 (Chan et al., J Natl Cancer Inst) encontrou aumento médio de ~10% nos níveis séricos com consumo regular.</div></div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:rgba(129,199,132,0.2);color:var(--green)">3</div>
+          <div><div class="stitle" style="color:var(--green)">IGF-1 circula pelo corpo</div><div class="sdesc">O IGF-1 é um fator de crescimento celular. Sua função normal é promover crescimento e divisão celular — essencial durante a infância e adolescência.</div></div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:rgba(255,138,101,0.2);color:var(--warn)">4</div>
+          <div><div class="stitle" style="color:var(--warn)">Problema em células alteradas</div><div class="sdesc">Se houver células pré-cancerosas (mais comum em homens acima de 50), o IGF-1 pode estimular a proliferação dessas células. O efeito é mais preocupante quando os níveis de IGF-1 são cronicamente elevados por anos.</div></div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="background:rgba(239,154,154,0.2);color:var(--red)">5</div>
+          <div><div class="stitle" style="color:var(--red)">Cálcio em excesso reduz Vitamina D ativa</div><div class="sdesc">O alto cálcio suprime a 1,25-dihidroxivitamina D3, a forma ativa da vitamina D, que tem propriedades antiproliferativas comprovadas. Isso cria um segundo mecanismo indireto de risco.</div></div>
+        </div>
+      </div>
+
+      <div class="infobox" style="background:rgba(255,138,101,0.1);border:1px solid rgba(255,138,101,0.3);margin-top:8px">
+        <h4 style="color:var(--warn)">⚠️ Contexto importante</h4>
+        <p style="color:var(--muted)">IGF-1 elevado isoladamente não causa câncer. O mecanismo é mais relevante em pessoas com <strong style="color:var(--text)">predisposição genética, células já alteradas, ou consumo cronicamente alto</strong>. Vale notar: exercício físico também eleva IGF-1 — mas é protetor contra o câncer. O contexto biológico completo importa muito.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div class="tab-panel" id="tab3">
+    <div class="section green">
+      <h2>📄 O que a ciência realmente diz</h2>
+      <p class="muted" style="margin-bottom:20px">Abaixo estão os principais estudos e revisões, com seus achados reais e limitações. Nenhum estudo isolado é definitivo — o peso da evidência é construído em conjunto.</p>
+
+      <div class="study">
+        <span class="stag" style="background:rgba(129,199,132,0.15);color:var(--green);border:1px solid rgba(129,199,132,0.3)">MAIOR EVIDÊNCIA</span>
+        <div class="sname">Meta-análise — Aune et al., 2015 (European Journal of Nutrition)</div>
+        <div class="finding">✔ Análise de 32 estudos. Alto consumo de laticínios (mais de 3 porções/dia) foi associado a aumento de ~9% no risco de câncer de próstata, comparado a baixo consumo (menos de 0,5 porção/dia).</div>
+        <div class="limit">⚠ Limitação: Estudos observacionais não eliminam todos os fatores confundidores (dieta geral, atividade física, genética). A associação é modesta em termos absolutos.</div>
+      </div>
+
+      <div class="study">
+        <span class="stag" style="background:rgba(79,195,247,0.15);color:var(--blue);border:1px solid rgba(79,195,247,0.3)">CONSENSO GLOBAL</span>
+        <div class="sname">World Cancer Research Fund — Relatório Global 2018 (atualizado 2023)</div>
+        <div class="finding">✔ Encontrou "evidência provável" de que laticínios aumentam risco de câncer de próstata com consumo alto. Para câncer colorretal e de mama, laticínios foram neutros ou até protetores.</div>
+        <div class="limit">⚠ Limitação: "Provável" é o segundo maior nível de evidência do WCRF — abaixo de "convincente". Não é recomendação de eliminar, mas de moderar.</div>
+      </div>
+
+      <div class="study">
+        <span class="stag" style="background:rgba(255,183,77,0.15);color:var(--orange);border:1px solid rgba(255,183,77,0.3)">COORTE GRANDE</span>
+        <div class="sname">Estudo EPIC (European Prospective Investigation into Cancer) — 2007, 500.000 participantes</div>
+        <div class="finding">✔ Homens no quartil mais alto de consumo de cálcio lácteo (acima de 1.200 mg/dia) tiveram risco ~32% maior de câncer de próstata avançado.</div>
+        <div class="limit">⚠ Limitação: O efeito foi para câncer avançado, não para todos os cânceres de próstata. Cálcio de outras fontes não mostrou o mesmo efeito de forma consistente.</div>
+      </div>
+
+      <div class="study">
+        <span class="stag" style="background:rgba(239,154,154,0.15);color:var(--red);border:1px solid rgba(239,154,154,0.3)">COORTE LONGA</span>
+        <div class="sname">Adventist Health Study-2 — 2015 (American Journal of Clinical Nutrition)</div>
+        <div class="finding">✔ Veganos tiveram menor incidência de câncer de próstata que não-vegetarianos. Consumidores de laticínios tiveram incidência intermediária.</div>
+        <div class="limit">⚠ Limitação: Adventistas têm estilo de vida muito específico (sem tabaco, álcool mínimo). Difícil extrapolar diretamente para a população geral.</div>
+      </div>
+
+      <div class="infobox" style="background:rgba(79,195,247,0.1);border:1px solid rgba(79,195,247,0.25)">
+        <h4 style="color:var(--blue)">🔬 Resumo do estado da ciência</h4>
+        <p style="color:var(--muted)">A associação entre <strong style="color:var(--text)">alto consumo de laticínios</strong> (3+ porções/dia, cronicamente) e <strong style="color:var(--text)">câncer de próstata</strong> é considerada <em style="color:var(--orange)">provável, mas não comprovada como causal</em>. Para outros tipos de câncer, laticínios são neutros ou protetores. A recomendação científica vigente é moderação — não eliminação.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4 -->
+  <div class="tab-panel" id="tab4">
+    <div class="section orange">
+      <h2>📊 Porções: o que os estudos chamam de "muito"</h2>
+      <p class="muted" style="margin-bottom:18px">A maior fonte de confusão nos debates sobre laticínios é não saber o que os estudos chamam de "alto consumo". Veja os valores exatos:</p>
+
+      <h3 style="color:var(--orange);font-size:14px;margin-bottom:12px">O que equivale a 1 porção de laticínio</h3>
+      <div class="portion-grid">
+        <div class="portion-item"><div class="pico">🥛</div><div style="color:var(--muted);font-size:12px;margin-top:4px">Leite</div><div class="pval">240 ml</div><div class="pnote">1 copo padrão</div></div>
+        <div class="portion-item"><div class="pico">🧀</div><div style="color:var(--muted);font-size:12px;margin-top:4px">Queijo duro</div><div class="pval">40 g</div><div class="pnote">~2 fatias finas</div></div>
+        <div class="portion-item"><div class="pico">🫙</div><div style="color:var(--muted);font-size:12px;margin-top:4px">Queijo fresco</div><div class="pval">120 g</div><div class="pnote">~½ xícara</div></div>
+        <div class="portion-item"><div class="pico">🥣</div><div style="color:var(--muted);font-size:12px;margin-top:4px">Iogurte</div><div class="pval">200 g</div><div class="pnote">1 pote pequeno</div></div>
+        <div class="portion-item"><div class="pico">🥄</div><div style="color:var(--muted);font-size:12px;margin-top:4px">Requeijão</div><div class="pval">60 g</div><div class="pnote">~3 colheres</div></div>
+      </div>
+
+      <h3 style="color:var(--orange);font-size:14px;margin-bottom:14px">Categorias de consumo e nível de risco (homens adultos)</h3>
+
+      <div class="riskbar">
+        <div class="rlabels"><span class="rlabel">Baixo: até 1 porção/dia</span><span class="rnote">Sem associação com câncer</span></div>
+        <div class="bar-track">
+          <div class="bar-seg filled" style="background:var(--green)"></div>
+          <div class="bar-seg"></div><div class="bar-seg"></div><div class="bar-seg"></div><div class="bar-seg"></div>
+        </div>
+      </div>
+      <div class="riskbar">
+        <div class="rlabels"><span class="rlabel">Moderado: 1–2 porções/dia</span><span class="rnote">Sem evidência clara de risco</span></div>
+        <div class="bar-track">
+          <div class="bar-seg filled" style="background:var(--green)"></div>
+          <div class="bar-seg filled" style="background:var(--orange)"></div>
+          <div class="bar-seg"></div><div class="bar-seg"></div><div class="bar-seg"></div>
+        </div>
+      </div>
+      <div class="riskbar">
+        <div class="rlabels"><span class="rlabel">Alto: 2–3 porções/dia</span><span class="rnote">Associação modesta (~9%)</span></div>
+        <div class="bar-track">
+          <div class="bar-seg filled" style="background:var(--green)"></div>
+          <div class="bar-seg filled" style="background:var(--orange)"></div>
+          <div class="bar-seg filled" style="background:var(--warn)"></div>
+          <div class="bar-seg"></div><div class="bar-seg"></div>
+        </div>
+      </div>
+      <div class="riskbar">
+        <div class="rlabels"><span class="rlabel">Muito alto: 3+ porções/dia</span><span class="rnote">Risco mais consistente nos estudos</span></div>
+        <div class="bar-track">
+          <div class="bar-seg filled" style="background:var(--green)"></div>
+          <div class="bar-seg filled" style="background:var(--orange)"></div>
+          <div class="bar-seg filled" style="background:var(--warn)"></div>
+          <div class="bar-seg filled" style="background:var(--red)"></div>
+          <div class="bar-seg filled" style="background:var(--red)"></div>
+        </div>
+      </div>
+
+      <div class="infobox" style="background:rgba(15,17,23,1);border:1px solid var(--border)">
+        <h4 style="color:var(--blue)">📌 O que significa "9% de aumento de risco"?</h4>
+        <p style="color:var(--muted)">Um homem tem aproximadamente <strong style="color:var(--text)">~12% de probabilidade ao longo da vida</strong> de desenvolver câncer de próstata. Um aumento relativo de 9% eleva isso para ~13%. É real, mas pequeno em termos absolutos — muito menor do que o impacto de <strong style="color:var(--text)">obesidade (+40%), histórico familiar (+200%), sedentarismo e tabagismo</strong>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5 -->
+  <div class="tab-panel" id="tab5">
+    <div class="section red">
+      <h2>🔄 Crianças vs. Homem de 50 anos</h2>
+      <p class="muted" style="margin-bottom:18px">O erro central do vídeo foi <strong style="color:var(--text)">misturar dois perfis completamente diferentes</strong>. O risco de uma criança e de um homem de 50 anos são questões que a ciência trata de forma separada.</p>
+
+      <div class="compare">
+        <div class="compare-col" style="background:rgba(129,199,132,0.08);border:1px solid rgba(129,199,132,0.25)">
+          <h3 style="color:var(--green)">🧒 Criança</h3>
+          <div class="citem"><div class="ck" style="color:var(--green)">CÂNCER DE PRÓSTATA</div><div class="cv">Irrelevante — a doença é de homens maduros; não existe próstata funcional na infância</div></div>
+          <div class="citem"><div class="ck" style="color:var(--green)">HORMÔNIOS NO LEITE</div><div class="cv">Corpo da criança produz hormônios de crescimento próprios; as quantidades do leite são desprezíveis em comparação</div></div>
+          <div class="citem"><div class="ck" style="color:var(--green)">IGF-1</div><div class="cv">Elevado é NORMAL e necessário durante o crescimento — é o mesmo mecanismo pelo qual as crianças crescem</div></div>
+          <div class="citem"><div class="ck" style="color:var(--green)">CÁLCIO E VIT. D</div><div class="cv">Essenciais para formação óssea — a OMS recomenda 2–3 porções/dia para crianças</div></div>
+          <div class="citem"><div class="ck" style="color:var(--red)">RISCO DE RETIRAR</div><div class="cv">Alto: deficiência de cálcio, raquitismo, crescimento comprometido se não houver substituição adequada</div></div>
+        </div>
+
+        <div class="compare-col" style="background:rgba(255,138,101,0.08);border:1px solid rgba(255,138,101,0.25)">
+          <h3 style="color:var(--warn)">👨 Homem de 50 anos</h3>
+          <div class="citem"><div class="ck" style="color:var(--warn)">CÂNCER DE PRÓSTATA</div><div class="cv">Risco real — a incidência cresce exponencialmente a partir dos 50 e é aqui que os estudos foram feitos</div></div>
+          <div class="citem"><div class="ck" style="color:var(--warn)">HORMÔNIOS NO LEITE</div><div class="cv">Ainda marginais, mas o ambiente hormonal muda com a idade e pode ser mais sensível</div></div>
+          <div class="citem"><div class="ck" style="color:var(--warn)">IGF-1</div><div class="cv">Cronicamente elevado é mais preocupante quando já há células prostáticas alteradas (comum nessa faixa etária)</div></div>
+          <div class="citem"><div class="ck" style="color:var(--warn)">CÁLCIO ELEVADO</div><div class="cv">Supressão da vitamina D ativa é mecanismo mais relevante para este perfil</div></div>
+          <div class="citem"><div class="ck" style="color:var(--orange)">RISCO DE RETIRAR</div><div class="cv">Moderado: pode reduzir cálcio e B12 se não houver substituição planejada com médico</div></div>
+        </div>
+      </div>
+
+      <div class="infobox" style="background:rgba(239,154,154,0.1);border:1px solid rgba(239,154,154,0.3)">
+        <h4 style="color:var(--red)">Conclusão</h4>
+        <p style="color:var(--muted)">Para a criança, não há base científica para retirar laticínios. Para o homem de 50, a moderação faz sentido como parte de uma dieta saudável — mas o maior impacto na prevenção vem de <strong style="color:var(--text)">exames regulares de PSA e toque retal, manutenção do peso, exercício físico e redução de carnes processadas</strong>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 6 -->
+  <div class="tab-panel" id="tab6">
+    <div class="section green">
+      <h2>✅ Recomendações práticas baseadas em evidências</h2>
+
+      <h3 style="color:var(--blue);font-size:14px;margin-bottom:12px">Para a criança</h3>
+      <div class="action">
+        <span class="tag" style="background:rgba(129,199,132,0.15);color:var(--green);border:1px solid rgba(129,199,132,0.3);white-space:nowrap">RECOMENDADO</span>
+        <div><div class="atitle">Manter 2–3 porções de laticínios por dia</div><div class="abase">Base: OMS, AAP (Academia Americana de Pediatria), SBP (Sociedade Brasileira de Pediatria)</div></div>
+      </div>
+      <div class="action">
+        <span class="tag" style="background:rgba(129,199,132,0.15);color:var(--green);border:1px solid rgba(129,199,132,0.3);white-space:nowrap">RECOMENDADO</span>
+        <div><div class="atitle">Preferir versões integrais até os 2 anos, depois semi-desnatadas</div><div class="abase">Base: Gordura do leite integral importante no neurodesenvolvimento precoce</div></div>
+      </div>
+      <div class="action">
+        <span class="tag" style="background:rgba(239,154,154,0.15);color:var(--red);border:1px solid rgba(239,154,154,0.3);white-space:nowrap">EVITAR</span>
+        <div><div class="atitle">Não eliminar por medo de câncer</div><div class="abase">Base: Sem evidência de risco neste perfil; riscos da eliminação superam benefícios hipotéticos</div></div>
+      </div>
+
+      <h3 style="color:var(--orange);font-size:14px;margin:22px 0 12px">Para o homem de 50 anos</h3>
+      <div class="action">
+        <span class="tag" style="background:rgba(129,199,132,0.15);color:var(--green);border:1px solid rgba(129,199,132,0.3);white-space:nowrap">ESSENCIAL</span>
+        <div><div class="atitle">Fazer PSA e toque retal anualmente a partir dos 50</div><div class="abase">Base: Ministério da Saúde BR, ACS, EAU — maior impacto de qualquer intervenção preventiva</div></div>
+      </div>
+      <div class="action">
+        <span class="tag" style="background:rgba(255,183,77,0.15);color:var(--orange);border:1px solid rgba(255,183,77,0.3);white-space:nowrap">PRUDENTE</span>
+        <div><div class="atitle">Limitar a 1–2 porções de laticínios por dia</div><div class="abase">Base: WCRF 2023, revisões de Chan et al. e Aune et al.</div></div>
+      </div>
+      <div class="action">
+        <span class="tag" style="background:rgba(255,183,77,0.15);color:var(--orange);border:1px solid rgba(255,183,77,0.3);white-space:nowrap">PRUDENTE</span>
+        <div><div class="atitle">Preferir iogurte natural e queijos menos gordurosos</div><div class="abase">Base: Laticínios fermentados associados a menor risco colorretal; melhor perfil lipídico</div></div>
+      </div>
+      <div class="action">
+        <span class="tag" style="background:rgba(129,199,132,0.15);color:var(--green);border:1px solid rgba(129,199,132,0.3);white-space:nowrap">ESSENCIAL</span>
+        <div><div class="atitle">Manter peso saudável e praticar exercício físico regular</div><div class="abase">Base: Obesidade é fator de risco com evidência muito mais robusta que laticínios</div></div>
+      </div>
+      <div class="action">
+        <span class="tag" style="background:rgba(255,138,101,0.15);color:var(--warn);border:1px solid rgba(255,138,101,0.3);white-space:nowrap">CUIDADO</span>
+        <div><div class="atitle">Não eliminar laticínios abruptamente sem orientação</div><div class="abase">Base: Risco de deficiência de cálcio, B12 e proteína se não houver substituição planejada</div></div>
+      </div>
+
+      <h3 style="color:var(--blue);font-size:14px;margin:22px 0 12px">A hierarquia real dos fatores de risco para câncer de próstata</h3>
+      <div class="riskbar">
+        <div class="rlabels"><span class="rlabel">Histórico familiar de 1º grau</span><span class="rnote">Risco 2–3× maior</span></div>
+        <div class="bar-track"><div class="bar-seg filled" style="background:var(--red)"></div><div class="bar-seg filled" style="background:var(--red)"></div><div class="bar-seg filled" style="background:var(--red)"></div><div class="bar-seg filled" style="background:var(--red)"></div><div class="bar-seg filled" style="background:var(--red)"></div></div>
+      </div>
+      <div class="riskbar">
+        <div class="rlabels"><span class="rlabel">Obesidade e sedentarismo</span><span class="rnote">Evidência forte</span></div>
+        <div class="bar-track"><div class="bar-seg filled" style="background:var(--warn)"></div><div class="bar-seg filled" style="background:var(--warn)"></div><div class="bar-seg filled" style="background:var(--warn)"></div><div class="bar-seg filled" style="background:var(--warn)"></div><div class="bar-seg"></div></div>
+      </div>
+      <div class="riskbar">
+        <div class="rlabels"><span class="rlabel">Dieta rica em carne processada</span><span class="rnote">Evidência convincente (WCRF)</span></div>
+        <div class="bar-track"><div class="bar-seg filled" style="background:var(--orange)"></div><div class="bar-seg filled" style="background:var(--orange)"></div><div class="bar-seg filled" style="background:var(--orange)"></div><div class="bar-seg"></div><div class="bar-seg"></div></div>
+      </div>
+      <div class="riskbar">
+        <div class="rlabels"><span class="rlabel">Alto consumo de laticínios (3+/dia)</span><span class="rnote">Evidência provável (WCRF)</span></div>
+        <div class="bar-track"><div class="bar-seg filled" style="background:var(--orange)"></div><div class="bar-seg filled" style="background:var(--orange)"></div><div class="bar-seg"></div><div class="bar-seg"></div><div class="bar-seg"></div></div>
+      </div>
+      <div class="riskbar">
+        <div class="rlabels"><span class="rlabel">Consumo moderado de laticínios (1–2/dia)</span><span class="rnote">Sem evidência clara de risco</span></div>
+        <div class="bar-track"><div class="bar-seg filled" style="background:var(--green)"></div><div class="bar-seg"></div><div class="bar-seg"></div><div class="bar-seg"></div><div class="bar-seg"></div></div>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      <p>⚠️ Esta análise é baseada em evidências científicas disponíveis até 2024. Não substitui orientação médica individualizada. Para decisões alimentares importantes, especialmente com histórico familiar de câncer, consulte um médico ou nutricionista.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function showTab(index) {
+    document.querySelectorAll('.tab-panel').forEach((p, i) => {
+      p.classList.toggle('active', i === index);
+    });
+    document.querySelectorAll('.tab-btn').forEach((b, i) => {
+      b.classList.toggle('active', i === index);
+    });
+  }
+</script>
+</body>
+</html>
